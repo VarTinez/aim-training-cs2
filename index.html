@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Organizador de Tareas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      padding: 20px;
+      max-width: 700px;
+      margin: auto;
+    }
+    h2 {
+      text-align: center;
+    }
+    input, select {
+      padding: 10px;
+      font-size: 14px;
+      margin: 5px;
+      width: calc(100% - 24px);
+    }
+    #addBtn {
+      padding: 10px;
+      font-size: 16px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    li {
+      padding: 15px;
+      background: white;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .actions {
+      margin-top: 10px;
+    }
+    .actions button {
+      margin-right: 5px;
+      padding: 5px 10px;
+      border: none;
+      cursor: pointer;
+    }
+    .completeBtn {
+      background-color: #007bff;
+      color: white;
+    }
+    .deleteBtn {
+      background-color: #dc3545;
+      color: white;
+    }
+    .task-meta {
+      font-size: 14px;
+      color: #555;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📋 Organizador de Tareas con Objetivos</h2>
+
+  <input type="text" id="taskText" placeholder="¿Qué necesitas hacer?">
+  <input type="text" id="taskGoal" placeholder="¿Cuál es el objetivo/meta?">
+  <input type="text" id="taskDuration" placeholder="Duración estimada (ej: 30 min)">
+  <select id="taskRoutine">
+    <option value="">Tipo de rutina</option>
+    <option value="Diaria">Diaria</option>
+    <option value="Personal">Personal</option>
+    <option value="Estudio">Estudio</option>
+    <option value="Ejercicio">Ejercicio</option>
+  </select>
+
+  <button id="addBtn">➕ Agregar tarea</button>
+
+  <ul id="taskList"></ul>
+
+  <script>
+    const taskText = document.getElementById('taskText');
+    const taskGoal = document.getElementById('taskGoal');
+    const taskDuration = document.getElementById('taskDuration');
+    const taskRoutine = document.getElementById('taskRoutine');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+
+    let tasks = JSON.parse(localStorage.getItem('tasksWithMeta')) || [];
+
+    function saveTasks() {
+      localStorage.setItem('tasksWithMeta', JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+
+        li.innerHTML = `
+          <strong class="${task.done ? 'done' : ''}">${task.text}</strong>
+          <div class="task-meta">
+            🎯 Meta: ${task.goal || '—'} <br>
+            ⏳ Duración: ${task.duration || '—'} <br>
+            📌 Rutina: ${task.routine || '—'}
+          </div>
+          <div class="actions">
+            <button class="completeBtn">✔ Hecho</button>
+            <button class="deleteBtn">🗑 Eliminar</button>
+          </div>
+        `;
+
+        const completeBtn = li.querySelector('.completeBtn');
+        const deleteBtn = li.querySelector('.deleteBtn');
+
+        completeBtn.addEventListener('click', () => {
+          tasks[index].done = !tasks[index].done;
+          saveTasks();
+          renderTasks();
+        });
+
+        deleteBtn.addEventListener('click', () => {
+          tasks.splice(index, 1);
+          saveTasks();
+          renderTasks();
+        });
+
+        taskList.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const text = taskText.value.trim();
+      const goal = taskGoal.value.trim();
+      const duration = taskDuration.value.trim();
+      const routine = taskRoutine.value;
+
+      if (text === '') return;
+
+      tasks.push({
+        text,
+        goal,
+        duration,
+        routine,
+        done: false
+      });
+
+      saveTasks();
+      renderTasks();
+
+      // Limpiar inputs
+      taskText.value = '';
+      taskGoal.value = '';
+      taskDuration.value = '';
+      taskRoutine.value = '';
+      taskText.focus();
+    }
+
+    addBtn.addEventListener('click', addTask);
+    taskText.addEventListener('keydown', (e) => { if (e.key === 'Enter') addTask(); });
+
+    renderTasks();
+  </script>
+
+</body>
+</html>
